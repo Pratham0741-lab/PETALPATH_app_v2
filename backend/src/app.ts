@@ -14,12 +14,18 @@ import { waitlistRoutes } from './modules/waitlist/waitlist.routes.js';
 import { NotFoundError } from './utils/errors.js';
 import { env } from './config/env.js';
 import { metricsService } from './modules/metrics/metrics.service.js';
-import { authLimiter, moderateLimiter } from './middleware/rate-limit.middleware.js';
+import { authLimiter, moderateLimiter, waitlistLimiter } from './middleware/rate-limit.middleware.js';
+import { siteCors, SITE_PUBLIC_PATHS } from './middleware/site-cors.middleware.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 const app = express();
+
+// Real client IPs behind a reverse proxy; see TRUST_PROXY in config/env.ts.
+if (env.TRUST_PROXY) {
+  app.set('trust proxy', env.TRUST_PROXY);
+}
 
 // Security hardening
 app.disable('x-powered-by');
@@ -50,6 +56,10 @@ app.use(
 
 // Gzip compression
 app.use(compression());
+
+// CORS for the marketing site's public endpoints only. Must come before the
+// app-wide CORS below so it answers their preflight requests.
+app.use(SITE_PUBLIC_PATHS, siteCors);
 
 // CORS
 const allowedOrigins = env.CORS_ORIGINS.split(',').map(s => s.trim()).filter(Boolean);
@@ -93,6 +103,11 @@ app.use('/storage', express.static(path.join(__dirname, '../storage')));
 app.use('/health', healthRoutes);
 app.use('/api/health', healthRoutes);
 
+// Waitlist: rate limited in every environment. The limiter has to be mounted
+// before the root alias below, which otherwise answers first and is never
+// limited.
+app.use(['/api/waitlist', '/api/v1/waitlist', '/waitlist'], waitlistLimiter);
+
 // Waitlist route alias at root level
 app.use('/waitlist', waitlistRoutes);
 
@@ -114,8 +129,6 @@ if (isProduction) {
   // Per-endpoint rate limiters (applied before the global limiter)
   app.use('/api/auth/login', authLimiter);
   app.use('/api/auth/register', authLimiter);
-  app.use('/api/waitlist', authLimiter);
-  app.use('/waitlist', authLimiter);
   app.use('/api/session-planner/generate', moderateLimiter);
   app.use('/api/stories', moderateLimiter);
   app.use('/api/assessments', moderateLimiter);

@@ -23,6 +23,8 @@ describe('Waitlist Integration', () => {
       expect(res.status).toBe(201);
       expect(res.body).toEqual({
         success: true,
+        ok: true,
+        alreadyJoined: false,
         message: "You're on the waitlist!",
       });
 
@@ -56,6 +58,8 @@ describe('Waitlist Integration', () => {
       expect(res.status).toBe(200);
       expect(res.body).toEqual({
         success: true,
+        ok: true,
+        alreadyJoined: true,
         message: "You're already on the waitlist!",
       });
 
@@ -99,6 +103,8 @@ describe('Waitlist Integration', () => {
       expect(res2.status).toBe(200);
       expect(res2.body).toEqual({
         success: true,
+        ok: true,
+        alreadyJoined: true,
         message: "You're already on the waitlist!",
       });
     });
@@ -118,19 +124,25 @@ describe('Waitlist Integration', () => {
       expect(entry?.name).toBe('Spaced Parent Name');
     });
 
-    it('should return 400 when name is missing', async () => {
+    // The marketing site's form makes the name optional; the app's own form
+    // still requires it client-side.
+    it('should accept a signup with no name and store name as null', async () => {
       const res = await request
         .post('/api/waitlist')
         .send({
           email: 'noname@example.com',
         });
 
-      expect(res.status).toBe(400);
-      expect(res.body.success).toBe(false);
-      expect(res.body.message).toBe('Please enter your name.');
+      expect(res.status).toBe(201);
+      expect(res.body.ok).toBe(true);
+      const entry = await prisma.waitlist.findUnique({
+        where: { email: 'noname@example.com' },
+      });
+      expect(entry?.name).toBeNull();
+      expect(entry?.sourcePage).toBe('app');
     });
 
-    it('should return 400 when name is empty or only whitespace', async () => {
+    it('should treat an empty or whitespace-only name as absent', async () => {
       const res = await request
         .post('/api/waitlist')
         .send({
@@ -138,9 +150,50 @@ describe('Waitlist Integration', () => {
           email: 'emptyname@example.com',
         });
 
+      expect(res.status).toBe(201);
+      const entry = await prisma.waitlist.findUnique({
+        where: { email: 'emptyname@example.com' },
+      });
+      expect(entry?.name).toBeNull();
+    });
+
+    it('should store source_page from the marketing site', async () => {
+      const res = await request
+        .post('/api/waitlist')
+        .send({
+          email: 'site@example.com',
+          source_page: '/curriculum',
+        });
+
+      expect(res.status).toBe(201);
+      const entry = await prisma.waitlist.findUnique({
+        where: { email: 'site@example.com' },
+      });
+      expect(entry?.sourcePage).toBe('/curriculum');
+    });
+
+    it('should not store any IP-derived data', async () => {
+      await request
+        .post('/api/waitlist')
+        .set('X-Forwarded-For', '203.0.113.7')
+        .send({ email: 'noip@example.com', source_page: '/' });
+
+      const entry = await prisma.waitlist.findUnique({
+        where: { email: 'noip@example.com' },
+      });
+      expect(Object.keys(entry ?? {}).sort()).toEqual(
+        ['createdAt', 'email', 'id', 'name', 'sourcePage'].sort()
+      );
+    });
+
+    it('should return 400 for an email longer than 254 characters', async () => {
+      const res = await request
+        .post('/api/waitlist')
+        .send({ email: `${'a'.repeat(250)}@example.com` });
+
       expect(res.status).toBe(400);
       expect(res.body.success).toBe(false);
-      expect(res.body.message).toBe('Please enter your name.');
+      expect(res.body.ok).toBeUndefined();
     });
 
     it('should return 400 for non-string name', async () => {
@@ -221,6 +274,8 @@ describe('Waitlist Integration', () => {
       expect(res.status).toBe(201);
       expect(res.body).toEqual({
         success: true,
+        ok: true,
+        alreadyJoined: false,
         message: "You're on the waitlist!",
       });
 

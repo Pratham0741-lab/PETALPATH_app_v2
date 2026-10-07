@@ -18,25 +18,23 @@ export class WaitlistController {
         );
       }
 
-      const result = await this.service.joinWaitlist(
-        parsed.data.name,
-        parsed.data.email
-      );
+      const result = await this.service.joinWaitlist({
+        email: parsed.data.email,
+        name: parsed.data.name,
+        sourcePage: parsed.data.source_page,
+      });
 
       logger.info(
-        { alreadyRegistered: result.alreadyRegistered },
+        { alreadyRegistered: result.alreadyRegistered, sourcePage: parsed.data.source_page ?? 'app' },
         'Waitlist submission processed'
       );
 
-      if (result.alreadyRegistered) {
-        return res.status(200).json({
-          success: true,
-          message: result.message,
-        });
-      }
-
-      return res.status(201).json({
+      // `ok` and `alreadyJoined` are what the marketing site checks before it
+      // shows success; `success` and `message` are what the app form reads.
+      return res.status(result.alreadyRegistered ? 200 : 201).json({
         success: true,
+        ok: true,
+        alreadyJoined: result.alreadyRegistered,
         message: result.message,
       });
     } catch (error) {

@@ -27,6 +27,19 @@ export const moderateLimiter = rateLimit({
 });
 
 /**
+ * Public waitlist (app form and petalpath.co.in). Mounted in every environment,
+ * keyed by IP; nothing about the IP is stored. Correct only when TRUST_PROXY
+ * matches the deployment, see env.ts.
+ */
+export const waitlistLimiter = rateLimit({
+  windowMs: 1 * 60 * 1000, // 1 minute
+  limit: env.RATE_LIMIT_WAITLIST_MAX,
+  standardHeaders: 'draft-7',
+  legacyHeaders: false,
+  message: { success: false, message: 'Too many tries. Wait a minute, then try again.' },
+});
+
+/**
  * Lesson feedback. Unlike the limiters above this one is mounted on its route
  * in every environment, and is keyed by the signed-in parent rather than the
  * IP: a family on one home Wi-Fi shares an address, and a parent on mobile data

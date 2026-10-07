@@ -1666,11 +1666,17 @@ model ClassroomLearner {
 // Waitlist
 // =============================================================================
 
+// Shared by the app's JoinWaitlistForm and the marketing site
+// (petalpath.co.in). The site's form makes the name optional, so it is
+// nullable here; the app's own form still requires one client-side.
+// Deliberately no IP or IP hash: rate limiting is in-memory only.
 model Waitlist {
-  id        String   @id @default(cuid())
-  name      String
-  email     String   @unique
-  createdAt DateTime @default(now()) @map("created_at")
+  id         String   @id @default(cuid())
+  name       String?
+  email      String   @unique
+  /// Page the signup came from, e.g. "/" or "/curriculum"; "app" for the app form.
+  sourcePage String   @default("app") @map("source_page")
+  createdAt  DateTime @default(now()) @map("created_at")
 
   @@index([createdAt])
   @@map("waitlists")

@@ -2,12 +2,22 @@ import { waitlistRepository, WaitlistRepository } from './waitlist.repository.js
 import { JoinWaitlistResult } from './waitlist.types.js';
 import { Prisma } from '@prisma/client';
 
+export interface JoinWaitlistParams {
+  email: string;
+  name?: string;
+  sourcePage?: string;
+}
+
 export class WaitlistService {
   constructor(private readonly repo: WaitlistRepository = waitlistRepository) {}
 
-  async joinWaitlist(name: string, email: string): Promise<JoinWaitlistResult> {
-    const trimmedName = name.trim();
+  /**
+   * Idempotent: joining twice with the same email succeeds both times and never
+   * overwrites the original entry.
+   */
+  async joinWaitlist({ email, name, sourcePage }: JoinWaitlistParams): Promise<JoinWaitlistResult> {
     const normalizedEmail = email.trim().toLowerCase();
+    const trimmedName = name?.trim() || undefined;
 
     // Check if email already exists
     const existing = await this.repo.findByEmail(normalizedEmail);
@@ -19,7 +29,7 @@ export class WaitlistService {
     }
 
     try {
-      await this.repo.create(trimmedName, normalizedEmail);
+      await this.repo.create({ email: normalizedEmail, name: trimmedName, sourcePage });
       return {
         alreadyRegistered: false,
         message: "You're on the waitlist!",

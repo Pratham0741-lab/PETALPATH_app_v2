@@ -45,6 +45,20 @@ const envSchema = z.object({
   // most a few requests (rating, a changed star, reasons/comment), plus any
   // backlog an offline device replays on reconnect.
   RATE_LIMIT_FEEDBACK_MAX: z.coerce.number().default(30),
+  // Public waitlist signups, per IP per minute, in every environment.
+  RATE_LIMIT_WAITLIST_MAX: z.coerce.number().default(10),
+
+  // Marketing site (petalpath.co.in) origins allowed to call the public site
+  // endpoints only (waitlist, site events). Kept separate from CORS_ORIGINS so
+  // the site is not granted access to the rest of the API.
+  SITE_ORIGINS: z.string().default('https://petalpath.co.in,https://www.petalpath.co.in'),
+
+  // Number of reverse-proxy hops in front of this process (nginx, ALB, ...).
+  // Unset = Express default (no proxy trusted). Must be set when deployed
+  // behind a proxy, or every visitor shares the proxy's IP and therefore one
+  // rate-limit bucket. Never set it when NOT behind a proxy: clients could
+  // then spoof X-Forwarded-For to dodge the limit.
+  TRUST_PROXY: z.coerce.number().int().min(1).optional(),
 
   // Jobs
   JOBS_CLEANUP_INTERVAL_MINUTES: z.coerce.number().default(60),
