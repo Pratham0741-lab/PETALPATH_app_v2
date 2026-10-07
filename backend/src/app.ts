@@ -14,7 +14,7 @@ import { waitlistRoutes } from './modules/waitlist/waitlist.routes.js';
 import { NotFoundError } from './utils/errors.js';
 import { env } from './config/env.js';
 import { metricsService } from './modules/metrics/metrics.service.js';
-import { authLimiter, moderateLimiter, waitlistLimiter } from './middleware/rate-limit.middleware.js';
+import { authLimiter, moderateLimiter, waitlistLimiter, siteEventsLimiter } from './middleware/rate-limit.middleware.js';
 import { siteCors, SITE_PUBLIC_PATHS } from './middleware/site-cors.middleware.js';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -107,6 +107,7 @@ app.use('/api/health', healthRoutes);
 // before the root alias below, which otherwise answers first and is never
 // limited.
 app.use(['/api/waitlist', '/api/v1/waitlist', '/waitlist'], waitlistLimiter);
+app.use('/api/site-events', siteEventsLimiter);
 
 // Waitlist route alias at root level
 app.use('/waitlist', waitlistRoutes);

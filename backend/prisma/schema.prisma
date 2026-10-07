@@ -1682,6 +1682,25 @@ model Waitlist {
   @@map("waitlists")
 }
 
+// First-party analytics events from the marketing site (petalpath.co.in).
+// Anonymous by construction: no IP, user agent, cookie, session or any other
+// identifier is stored, so rows cannot be joined to a person or to each other.
+model SiteEvent {
+  id        String   @id @default(cuid())
+  /// 'waitlist_submit' | 'cta_click' (validated in site-events.validators.ts)
+  name      String
+  /// Which button or section, e.g. 'hero', 'nav', 'faq-cta'.
+  section   String?
+  /// Page path the event happened on, e.g. '/' or '/about'.
+  path      String
+  /// waitlist_submit only: 'success' | 'already_joined' | 'error'.
+  outcome   String?
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@index([name, createdAt])
+  @@map("site_events")
+}
+
 // A grown-up's rating of a lesson, given on the lesson-complete screen.
 //
 // Keyed on `lesson.id`, not the skill: two lessons can teach one skill, and

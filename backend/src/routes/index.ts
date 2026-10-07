@@ -43,6 +43,7 @@ import { dashboardRoutes } from '../modules/dashboard/dashboard.routes.js';
 import { teacherDashboardRoutes } from '../modules/teacher-dashboard/teacher-dashboard.routes.js';
 import { waitlistRoutes } from '../modules/waitlist/waitlist.routes.js';
 import { feedbackRoutes } from '../modules/feedback/feedback.routes.js';
+import { siteEventsRoutes } from '../modules/site-events/site-events.routes.js';
 
 const router = Router();
 
@@ -120,6 +121,9 @@ router.use('/waitlist', waitlistRoutes);
 router.use('/v1/waitlist', waitlistRoutes);
 
 router.use('/feedback', feedbackRoutes);
+
+// Marketing site (petalpath.co.in) first-party analytics; public, anonymous.
+router.use('/site-events', siteEventsRoutes);
 
 export { router as rootRouter };
 

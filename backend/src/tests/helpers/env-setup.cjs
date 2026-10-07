@@ -18,6 +18,7 @@ process.env.RATE_LIMIT_FEEDBACK_MAX = '5';
 // High so suites that post to the waitlist many times are not throttled;
 // waitlist-site.test.ts lowers it for its own fresh app instance.
 process.env.RATE_LIMIT_WAITLIST_MAX = process.env.RATE_LIMIT_WAITLIST_MAX || '1000';
+process.env.RATE_LIMIT_SITE_EVENTS_MAX = process.env.RATE_LIMIT_SITE_EVENTS_MAX || '1000';
 
 try {
   const migrationDir = path.join(__dirname, '..', '..', '..', 'prisma', 'migrations');

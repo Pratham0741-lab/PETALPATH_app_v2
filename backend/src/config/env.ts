@@ -47,6 +47,8 @@ const envSchema = z.object({
   RATE_LIMIT_FEEDBACK_MAX: z.coerce.number().default(30),
   // Public waitlist signups, per IP per minute, in every environment.
   RATE_LIMIT_WAITLIST_MAX: z.coerce.number().default(10),
+  // Marketing-site analytics events, per IP per minute, in every environment.
+  RATE_LIMIT_SITE_EVENTS_MAX: z.coerce.number().default(60),
 
   // Marketing site (petalpath.co.in) origins allowed to call the public site
   // endpoints only (waitlist, site events). Kept separate from CORS_ORIGINS so

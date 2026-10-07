@@ -398,6 +398,7 @@ export async function cleanDatabase() {
     'skill_tags', 'skill_activities', 'skill_assessments',
     'curriculum_grades', 'curriculum_domains',
     'waitlists',
+    'site_events',
   ];
 
   for (const table of tables) {

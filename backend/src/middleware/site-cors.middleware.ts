@@ -24,4 +24,4 @@ export const siteCors = cors({
 });
 
 /** Every path the marketing site posts to. */
-export const SITE_PUBLIC_PATHS = ['/api/waitlist', '/api/v1/waitlist', '/waitlist'];
+export const SITE_PUBLIC_PATHS = ['/api/waitlist', '/api/v1/waitlist', '/waitlist', '/api/site-events'];

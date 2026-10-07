@@ -40,6 +40,18 @@ export const waitlistLimiter = rateLimit({
 });
 
 /**
+ * Marketing-site analytics events (POST /api/site-events). Generous, since a
+ * visitor can click several CTAs, but bounded so the table cannot be flooded.
+ */
+export const siteEventsLimiter = rateLimit({
+  windowMs: 1 * 60 * 1000, // 1 minute
+  limit: env.RATE_LIMIT_SITE_EVENTS_MAX,
+  standardHeaders: 'draft-7',
+  legacyHeaders: false,
+  message: { success: false, message: 'Too many requests, please try again later.' },
+});
+
+/**
  * Lesson feedback. Unlike the limiters above this one is mounted on its route
  * in every environment, and is keyed by the signed-in parent rather than the
  * IP: a family on one home Wi-Fi shares an address, and a parent on mobile data
